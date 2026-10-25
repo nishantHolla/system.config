@@ -12,12 +12,12 @@ end
 
 -- Awesome modules
 
-AwesomeWM.luarocks = pcall(require, "luarocks.loader")
 AwesomeWM.awesome = awesome
-AwesomeWM.root = root
 AwesomeWM.screen = screen
 AwesomeWM.client = client
+AwesomeWM.root = root
 AwesomeWM.mouse = mouse
+AwesomeWM.luarocks = pcall(require, "luarocks.loader")
 AwesomeWM.gears = require("gears")
 AwesomeWM.awful = require("awful")
 AwesomeWM.autofocus = require("awful.autofocus")
@@ -28,45 +28,41 @@ AwesomeWM.menubar = require("menubar")
 AwesomeWM.hotkeys_popup = require("awful.hotkeys_popup")
 AwesomeWM.hotkeys_popup_keys = require("awful.hotkeys_popup.keys")
 
--- External modules
-
-AwesomeWM.sharedtags = require("external.sharedtags")
-
 -- User modules
 
 AwesomeWM.values = require("values")
-AwesomeWM.notify = require("notify")
-AwesomeWM.theme = require("theme")
-AwesomeWM.functions = require("functions")
-AwesomeWM.keymaps = require("keymaps")
 AwesomeWM.assets = require("assets")
-AwesomeWM.widgets = require("widgets")
-AwesomeWM.services = require("services")
+AwesomeWM.notify = require("notify")
+AwesomeWM.functions = require("functions")
+AwesomeWM.theme = require("theme")
+AwesomeWM.display = require("display")
+AwesomeWM.keymaps = require("keymaps")
+AwesomeWM.clients = require("clients")
 
 -- Init
 
-AwesomeWM.values.init_values()
-AwesomeWM.notify.init_notifications()
-AwesomeWM.theme.init_theme()
 AwesomeWM.functions.init_error_handling()
-AwesomeWM.functions.screens.init_screens()
-AwesomeWM.functions.clients.init_clients()
+AwesomeWM.theme.init_theme()
+AwesomeWM.values.init_values()
+AwesomeWM.display.init_display()
 AwesomeWM.keymaps.init_keymaps()
+AwesomeWM.clients.init_clients()
 
--- Launch apps and services
+-- Startup applications
 
+AwesomeWM.awful.spawn.once("gnome-keyring-daemon --start --components=secrets")
+AwesomeWM.awful.spawn.once("video-idle")
+AwesomeWM.awful.spawn.once("udiskie")
+AwesomeWM.awful.spawn.once("picom")
+AwesomeWM.awful.spawn.once("display")
 
-AwesomeWM.functions.spawn_once("blueman-applet")
-AwesomeWM.functions.spawn_once("flameshot")
-AwesomeWM.functions.spawn_once("gnome-keyring-daemon --start --components=secrets")
-AwesomeWM.functions.spawn_once("kdeconnect-indicator")
-AwesomeWM.functions.spawn_once("nm-applet")
-AwesomeWM.functions.spawn_once("snixembed")
-AwesomeWM.functions.spawn_once("tailscale-systray &")
-AwesomeWM.functions.spawn_once("video-idle")
-AwesomeWM.functions.spawn_with_shell("udiskie &")
-AwesomeWM.functions.spawn_with_shell("picom &")
-
-AwesomeWM.services.battery.start()
-
-local is_resrart = AwesomeWM.functions.check_restart_file()
+-- Tray apps only show up in the eww systray if it is already open when they
+-- start, so open eww first and launch them once it is ready
+AwesomeWM.awful.spawn.easy_async("window-manager open", function()
+  AwesomeWM.awful.spawn.once("blueman-applet")
+  AwesomeWM.awful.spawn.once("flameshot")
+  AwesomeWM.awful.spawn.once("kdeconnect-indicator")
+  AwesomeWM.awful.spawn.once("nm-applet --indicator")
+  AwesomeWM.awful.spawn.once("snixembed")
+  AwesomeWM.awful.spawn.once("tailscale-systray")
+end)
