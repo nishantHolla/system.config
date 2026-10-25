@@ -1,0 +1,23 @@
+(defvar volume_level_str "0")
+(defvar brightness_level_str "0")
+(defpoll storage_level_str :interval "300s" `df -h / | awk 'NR==2 {print $5}' | tr -d '%'`)
+(defpoll power_level_str :interval "5s" `battery both | tr -d 'N'`)
+
+(defwindow status
+    :monitor '["<primary>", 0]'
+    :geometry (geometry :x "0px"
+                        :y "0px"
+                        :width "30px"
+                        :height "10px"
+                        :anchor "top right")
+    :stacking "fg"
+    :windowtype "dock"
+    :wm-ignore true
+    (box :class "status"
+         :space-evenly false
+         :spacing 8
+      (label :class "status-text"
+             :text "Storage: ${storage_level_str} Volume: ${volume_level_str} Brightness: ${brightness_level_str} Power: ${power_level_str}")
+      (systray :class "status-tray"
+               :pack-direction "ltr"
+               :icon-size 16)))

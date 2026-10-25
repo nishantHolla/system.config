@@ -1,0 +1,24 @@
+$white: #f0f1df;
+$black: #080810;
+
+* { all: unset; }
+
+.clock,
+.client-count,
+.client-property,
+.status {
+    background-color: $black;
+}
+
+.clock-text,
+.client-count-text,
+.client-property-text,
+.status-text {
+    color: $white;
+    font-family: "Inconsolata LGC Nerd Font Mono";
+    font-size: 12px;
+}
+
+.client-property-text {
+    padding-right: 5px;
+}
