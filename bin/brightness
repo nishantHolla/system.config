@@ -1,9 +1,17 @@
-#!/bin/sh
+#!/bin/bash
 
-if [[ "$1" == "get" ]]; then
-    brightnessctl get
-elif [[ "$1" == "set" ]]; then
-    brightnessctl set "$2"
-elif [[ "$1" == "max" ]]; then
-    brightnessctl max
-fi
+case "$1" in
+    get)
+        brightnessctl get >/dev/null
+        ;;
+    set)
+        brightnessctl set "$2" >/dev/null
+        ;;
+    max)
+        brightnessctl max >/dev/null
+        ;;
+esac
+
+current=$(brightnessctl get)
+max=$(brightnessctl max)
+printf '%d\n' "$((current * 100 / max))"
