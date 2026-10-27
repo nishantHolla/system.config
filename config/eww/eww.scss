@@ -22,3 +22,51 @@ $black: #080810;
 .client-property-text {
     padding-right: 5px;
 }
+
+.calendar-box {
+    background-color: $black;
+    border: 1px solid $white;
+    padding: 8px;
+}
+
+.calendar-date,
+.calendar {
+    color: $white;
+    font-family: "Inconsolata LGC Nerd Font Mono";
+    font-size: 12px;
+}
+
+.calendar-date {
+    font-weight: bold;
+}
+
+calendar {
+    padding: 2px;
+
+    &.header {
+        font-weight: bold;
+    }
+
+    &.button {
+        color: $white;
+        padding: 0 4px;
+
+        &:hover {
+            background-color: $white;
+            color: $black;
+        }
+    }
+
+    &.highlight {
+        font-weight: bold;
+    }
+
+    &:indeterminate {
+        color: rgba($white, 0.35);
+    }
+
+    &:selected {
+        background-color: $white;
+        color: $black;
+    }
+}

@@ -11,5 +11,7 @@
     :stacking "fg"
     :windowtype "dock"
     :wm-ignore true
-    (box :class "clock"
-      (label :class "clock-text" :text time)))
+    (eventbox :onclick "eww open --toggle calendar"
+              :cursor "pointer"
+      (box :class "clock"
+        (label :class "clock-text" :text time))))
