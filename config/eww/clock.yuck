@@ -1,17 +1,20 @@
-(defpoll time :interval "60s"
-  `date '+%I:%M %p'`)
+(defpoll time :interval "60s" `date '+%I:%M %p'`)
 
 (defwindow clock
     :monitor '["<primary>", 0]'
-    :geometry (geometry :x "0px"
-                        :y "0px"
-                        :width "65px"
-                        :height "10px"
-                        :anchor "top center")
+    :geometry (geometry :x "0px" :y "0px" :width "65px" :height "10px" :anchor "top center")
     :stacking "fg"
     :windowtype "dock"
     :wm-ignore true
-    (eventbox :onclick "eww open --toggle calendar"
-              :cursor "pointer"
-      (box :class "clock"
-        (label :class "clock-text" :text time))))
+    (eventbox
+        :onclick "eww open --toggle calendar"
+        :cursor "pointer"
+        (box
+            :class "clock"
+            (label
+                :class "clock-text"
+                :text time
+            )
+        )
+    )
+)

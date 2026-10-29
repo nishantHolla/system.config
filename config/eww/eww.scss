@@ -1,5 +1,6 @@
 $white: #f0f1df;
 $black: #080810;
+$red: #ff0000;
 
 * { all: unset; }
 
@@ -10,10 +11,15 @@ $black: #080810;
     background-color: $black;
 }
 
+.low-battery {
+    background-color: $red;
+}
+
 .clock-text,
 .client-count-text,
 .client-property-text,
-.status-text {
+.status-text,
+.low-battery-text {
     color: $white;
     font-family: "Inconsolata LGC Nerd Font Mono";
     font-size: 12px;
@@ -25,31 +31,39 @@ $black: #080810;
 
 .calendar-box {
     background-color: $black;
-    border: 1px solid $white;
-    padding: 8px;
+    border: 2px solid $white;
+    border-radius: 8px;
+    padding: 14px 16px;
 }
 
 .calendar-date,
 .calendar {
     color: $white;
     font-family: "Inconsolata LGC Nerd Font Mono";
-    font-size: 12px;
 }
 
 .calendar-date {
+    font-size: 18px;
     font-weight: bold;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba($white, 0.3);
 }
 
 calendar {
-    padding: 2px;
+    font-size: 16px;
+    padding: 4px;
 
+    // Month/year header with the arrows
     &.header {
+        font-size: 17px;
         font-weight: bold;
+        padding-bottom: 6px;
     }
 
     &.button {
         color: $white;
-        padding: 0 4px;
+        padding: 2px 8px;
+        border-radius: 4px;
 
         &:hover {
             background-color: $white;
@@ -57,16 +71,22 @@ calendar {
         }
     }
 
+    // Day names (Mon, Tue, ...)
     &.highlight {
         font-weight: bold;
+        color: rgba($white, 0.7);
     }
 
+    // Days from the previous/next month
     &:indeterminate {
-        color: rgba($white, 0.35);
+        color: rgba($white, 0.25);
     }
 
+    // Selected day (today on open)
     &:selected {
         background-color: $white;
         color: $black;
+        font-weight: bold;
+        border-radius: 4px;
     }
 }

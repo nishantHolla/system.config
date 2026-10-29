@@ -1,19 +1,24 @@
-(defpoll date_str :interval "60s"
-  `date '+%A, %d %B %Y'`)
+(defpoll date_str :interval "60s" `date '+%A, %d %B %Y'`)
 
 (defwindow calendar
     :monitor '["<primary>", 0]'
-    :geometry (geometry :x "0px"
-                        :y "20px"
-                        :anchor "top center")
+    :geometry (geometry :x "0px" :y "24px" :width "320px" :anchor "top center")
     :stacking "fg"
     :windowtype "dialog"
     :wm-ignore true
-    (box :class "calendar-box"
-         :orientation "v"
-         :space-evenly false
-         :spacing 6
-      (label :class "calendar-date" :text date_str)
-      (calendar :class "calendar"
-                :show-heading true
-                :show-day-names true)))
+    (box
+        :class "calendar-box"
+        :orientation "v"
+        :space-evenly false
+        :spacing 6
+        (label
+            :class "calendar-date"
+            :text date_str
+        )
+        (calendar
+            :class "calendar"
+            :show-heading true
+            :show-day-names true
+        )
+    )
+)

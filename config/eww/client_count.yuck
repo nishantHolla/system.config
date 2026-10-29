@@ -2,14 +2,15 @@
 
 (defwindow client_count
     :monitor '["<primary>", 0]'
-    :geometry (geometry :x "0px"
-                        :y "0px"
-                        :width "45px"
-                        :height "10px"
-                        :anchor "top left")
+    :geometry (geometry :x "0px" :y "0px" :width "45px" :height "10px" :anchor "top left")
     :stacking "fg"
     :windowtype "dock"
     :wm-ignore true
-    (box :class "client-count"
-      (label :class "client-count-text" :text client_count_str)))
-
+    (box
+        :class "client-count"
+        (label
+            :class "client-count-text"
+            :text client_count_str
+        )
+    )
+)

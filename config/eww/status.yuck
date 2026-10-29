@@ -3,21 +3,38 @@
 (defpoll storage_level_str :interval "300s" `df -h / | awk 'NR==2 {print $5}' | tr -d '%'`)
 (defpoll power_level_str :interval "5s" `battery both | tr -d 'N'`)
 
+(defwindow low_battery
+    :monitor '["<primary>", 0]'
+    :geometry (geometry :x "-17%" :y "0px" :width "100px" :height "10px" :anchor "top right")
+    (box
+        :class "low-battery"
+        :visible {!matches(power_level_str, ".*C$") && power_level_str <= 15}
+        (label
+            :class "low-battery-str"
+            :text "Low Battery"
+        )
+    )
+)
+
 (defwindow status
     :monitor '["<primary>", 0]'
-    :geometry (geometry :x "0px"
-                        :y "0px"
-                        :width "30px"
-                        :height "10px"
-                        :anchor "top right")
+    :geometry (geometry :x "0px" :y "0px" :width "30px" :height "10px" :anchor "top right")
     :stacking "fg"
     :windowtype "dock"
     :wm-ignore true
-    (box :class "status"
-         :space-evenly false
-         :spacing 8
-      (label :class "status-text"
-             :text "Storage: ${storage_level_str} Volume: ${volume_level_str} Brightness: ${brightness_level_str} Power: ${power_level_str}")
-      (systray :class "status-tray"
-               :pack-direction "ltr"
-               :icon-size 16)))
+    (box
+        :class "status"
+        :space-evenly false
+        :spacing 20
+        (label
+            :class "status-text"
+            :text "Storage: ${storage_level_str} Volume: ${volume_level_str} Brightness: ${brightness_level_str} Power: ${power_level_str}"
+        )
+        (systray
+            :class "status-tray"
+            :pack-direction "ltr"
+            :icon-size 16
+            :spacing 16
+        )
+    )
+)
