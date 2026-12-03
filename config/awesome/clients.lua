@@ -71,13 +71,15 @@ clients_m.init_clients = function()
                 border_color = AwesomeWM.beautiful.border_normal,
                 focus = AwesomeWM.awful.client.focus.filter,
                 raise = true,
-                buttons = nil,
-                screen = AwesomeWM.mouse.screen,
+                buttons = AwesomeWM.keymaps.get_client_buttons(),
+                -- A function, so the screen is looked up per client. A screen
+                -- object captured here goes stale when xrandr replaces it.
+                screen = AwesomeWM.awful.screen.preferred,
                 placement = AwesomeWM.awful.placement.no_overlap + AwesomeWM.awful.placement.no_offscreen,
                 size_hints_honor = true,
             },
         },
-    },
+    }
 
     AwesomeWM.client.connect_signal("unmanage", function(client)
         clients_m.update_client_count()

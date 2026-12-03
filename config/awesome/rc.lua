@@ -54,11 +54,11 @@ AwesomeWM.awful.spawn.once("gnome-keyring-daemon --start --components=secrets")
 AwesomeWM.awful.spawn.once("video-idle")
 AwesomeWM.awful.spawn.once("udiskie")
 AwesomeWM.awful.spawn.once("picom")
-AwesomeWM.awful.spawn.once("display")
+AwesomeWM.awful.spawn.once("display-watcher")
 
 -- Tray apps only show up in the eww systray if it is already open when they
 -- start, so open eww first and launch them once it is ready
-AwesomeWM.awful.spawn.easy_async("window-manager open", function()
+AwesomeWM.awful.spawn.easy_async("window-manager open-bar", function()
   AwesomeWM.awful.spawn.once("blueman-applet")
   AwesomeWM.awful.spawn.once("flameshot")
   AwesomeWM.awful.spawn.once("kdeconnect-indicator")

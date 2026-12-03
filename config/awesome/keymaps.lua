@@ -399,7 +399,7 @@ keymaps_m.list = {
         {
             { mod, "Ctrl" }, "Left",
             function()
-                AwesomeWM.client.focus:relative_move(0, 0, AwesomeWM.values.client_geometry_step, 0)
+                AwesomeWM.client.focus:relative_move(0, 0, -1 * AwesomeWM.values.client_geometry_step, 0)
             end,
             "Decrease width of the client"
         },
@@ -473,17 +473,17 @@ keymaps_m.get_client_buttons = function()
         AwesomeWM.awful.button({}, 1, function(client)
             client:emit_signal("request::activate", "mouse_click", { raise = true })
         end),
-        AwesomeWM.awful.button({ keymaps_m.modkey }, 1, function(client)
+        AwesomeWM.awful.button({ keymaps_m.mod_key }, 1, function(client)
             client:emit_signal("request::activate", "mouse_click", { raise = true })
-            AwesomeWM.awful.mouse.client.move(_client)
+            AwesomeWM.awful.mouse.client.move(client)
         end),
-        AwesomeWM.awful.button({ keymaps_m.modkey }, 3, function(client)
+        AwesomeWM.awful.button({ keymaps_m.mod_key }, 3, function(client)
             client:emit_signal("request::activate", "mouse_click", { raise = true })
-            AwesomeWM.awful.mouse.client.resize(_client)
+            AwesomeWM.awful.mouse.client.resize(client)
         end),
-        AwesomeWM.awful.button({ keymaps_m.modkey }, 2, function(client)
-            if client.not_to_kill then return end
-            if client then client:kill() end
+        AwesomeWM.awful.button({ keymaps_m.mod_key }, 2, function(client)
+            if not client or client.not_to_kill then return end
+            client:kill()
         end)
     )
 

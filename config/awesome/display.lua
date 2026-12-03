@@ -13,10 +13,9 @@ display_m.init_display = function()
     AwesomeWM.awful.screen.connect_for_each_screen(function(s)
         AwesomeWM.theme.set_wallpaper(s)
 
+        -- Create tag table for the screen
+        AwesomeWM.awful.tag(tags, s, AwesomeWM.awful.layout.layouts[1])
     end)
-
-    -- Create tag table for the screen
-    AwesomeWM.awful.tag(tags, s, AwesomeWM.awful.layout.layouts[1])
 
     AwesomeWM.notify.log_info("Initialized screen")
 end
