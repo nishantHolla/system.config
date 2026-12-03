@@ -1,0 +1,222 @@
+#!/bin/env python
+
+from typing import List, NoReturn
+import subprocess
+import sys
+import json
+import os
+import time
+
+PROG = os.path.basename(sys.argv[0])
+
+USAGE = f"""Usage: {PROG} <command> [arguments]
+
+Manage eww widgets for the current window manager session.
+
+Commands:
+  set <key> <value>   Update an eww variable (runs: eww update <key>="<value>")
+  open-bar            Open the eww windows for the current session (x11 or
+                      wayland) and refresh the volume and brightness status
+  close-bar           Close the eww windows for the current session
+  toggle-bar          Toggle the eww windows for the current session
+  show-workspace <s>  Briefly show the workspace widget
+  help                Show this help message
+
+Examples:
+  {PROG} set volume_level_str 50
+  {PROG} open-bar"""
+
+
+def print_usage(file=sys.stdout):
+    print(USAGE, file=file)
+
+
+def error(message: str, show_usage: bool = False) -> NoReturn:
+    print(f"{PROG}: error: {message}", file=sys.stderr)
+    if show_usage:
+        print(f"Run '{PROG} help' for usage.", file=sys.stderr)
+    sys.exit(1)
+
+
+def run(command):
+    subprocess.run(command, text=True, shell=True)
+
+
+def capture(command: List[str]) -> str:
+    try:
+        return subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+    except FileNotFoundError:
+        error(f"command not found: '{command[0]}'")
+    except subprocess.CalledProcessError as e:
+        details = e.stderr.strip()
+        error(
+            f"'{' '.join(command)}' failed with exit code {e.returncode}"
+            + (f": {details}" if details else "")
+        )
+
+
+def handle_set(args: List[str]):
+    if len(args) != 2:
+        error(
+            f"'set' expects 2 arguments (<key> <value>), got {len(args)}",
+            show_usage=True,
+        )
+
+    key = args.pop(0)
+    value = args.pop(0)
+
+    run(f'eww update {key}="{value}"')
+    sys.exit(0)
+
+
+def update_status():
+    volume = capture(["volume", "get"])
+    brightness = capture(["brightness", "get"])
+
+    capture(["eww", "update", f"volume_level_str={volume}"])
+    capture(["eww", "update", f"brightness_level_str={brightness}"])
+
+
+def handle_open(args: List[str]):
+    session = os.getenv("XDG_SESSION_TYPE")
+
+    if session == "x11":
+        windows = ["clock", "client_count", "client_property", "status", "low_battery"]
+    elif session == "wayland":
+        windows = ["clock", "client_count", "status", "low_battery"]
+    elif not session:
+        error("XDG_SESSION_TYPE is not set; expected 'x11' or 'wayland'")
+    else:
+        error(f"unsupported session type '{session}'; expected 'x11' or 'wayland'")
+
+    ensure_daemon()
+    capture(["eww", "open-many", *windows])
+
+    update_status()
+
+
+def ensure_daemon(timeout: float = 10.0):
+    # Every eww command spawns its own daemon when none is reachable, so
+    # several commands fired at a cold start race each other and the extra
+    # daemons drop windows. Start one and wait until it answers.
+    def alive() -> bool:
+        return subprocess.run(
+            ["eww", "ping"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        ).returncode == 0
+
+    if alive():
+        return
+
+    # The daemon forks and keeps any inherited pipes open, so don't capture
+    subprocess.run(
+        ["eww", "daemon"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+    deadline = time.monotonic() + timeout
+    while not alive():
+        if time.monotonic() > deadline:
+            error("eww daemon did not become ready")
+        time.sleep(0.1)
+
+
+def handle_close(args: List[str]):
+    session = os.getenv("XDG_SESSION_TYPE")
+
+    if session == "x11":
+        windows = ["clock", "client_count", "client_property", "status", "low_battery"]
+    elif session == "wayland":
+        windows = ["clock", "client_count", "status", "low_battery"]
+    elif not session:
+        error("XDG_SESSION_TYPE is not set; expected 'x11' or 'wayland'")
+    else:
+        error(f"unsupported session type '{session}'; expected 'x11' or 'wayland'")
+
+    for window in windows:
+        run(f"eww close {window}")
+
+    update_status()
+
+def handle_toggle(args: List[str]):
+    session = os.getenv("XDG_SESSION_TYPE")
+
+    if session == "x11":
+        windows = ["clock", "client_count", "client_property", "status", "low_battery"]
+    elif session == "wayland":
+        windows = ["clock", "client_count", "status", "low_battery"]
+    elif not session:
+        error("XDG_SESSION_TYPE is not set; expected 'x11' or 'wayland'")
+    else:
+        error(f"unsupported session type '{session}'; expected 'x11' or 'wayland'")
+
+    state = capture(["eww", "active-windows"])
+    command = "close" if len(state.split('\n')) > 2 else "open"
+
+    for window in windows:
+        run(f"eww {command} {window}")
+
+
+def handle_show_workspace(args: List[str]):
+    if len(args) != 1:
+        error(
+            f'show_workspace expects 1 argument (<workspace_state>), got {len(args)}',
+            show_usage=True
+        )
+
+    workspaces = args.pop(0).strip()
+
+    parsed: List[dict] = []
+    for workspace in workspaces.split(" "):
+        state = workspace[-1]
+        name = workspace[:-1]
+
+        if state not in ["+", ".", "-"] or len(name) == 0:
+            error(f'invalid argument provided for show_workspace', show_usage=True)
+
+        parsed.append({
+            "name": name,
+            "focused": state == ".",
+            "occupied": state == "+"
+        })
+
+    capture(["eww", "update", f"workspaces={json.dumps(parsed)}"])
+    capture(["eww", "open", "workspace"])
+    time.sleep(1)
+    capture(["eww", "close", "workspace"])
+
+
+def main(args: List[str]):
+    _ = args.pop(0)
+
+    if len(args) == 0:
+        print_usage(file=sys.stderr)
+        sys.exit(1)
+
+    command = args.pop(0)
+
+    if command in ("help", "-h", "--help"):
+        print_usage()
+    elif command == "set":
+        handle_set(args.copy())
+    elif command == "open-bar":
+        handle_open(args.copy())
+    elif command == "close-bar":
+        handle_close(args.copy())
+    elif command == "toggle-bar":
+        handle_toggle(args.copy())
+    elif command == "show-workspace":
+        handle_show_workspace(args.copy())
+    else:
+        error(f"unknown command '{command}'", show_usage=True)
+
+
+if __name__ == "__main__":
+    main(sys.argv.copy())

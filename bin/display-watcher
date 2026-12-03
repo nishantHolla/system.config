@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+# Use the external monitor alone when it's plugged in, otherwise the laptop screen
+
+INTERNAL="eDP-1"
+EXTERNAL="HDMI-1"
+
+# One instance per display: replace any previous one
+pidfile="${XDG_RUNTIME_DIR:-/tmp}/display-watcher${DISPLAY}.pid"
+if [ -f "$pidfile" ]; then
+    kill "$(cat "$pidfile")" 2>/dev/null
+fi
+echo $$ > "$pidfile"
+trap 'rm -f "$pidfile"' EXIT
+trap 'exit 0' INT TERM
+
+last_state=""
+
+while true; do
+    # --current reads the server's cached state instead of re-probing every
+    # output, which can stall or flicker the screen. Hotplug still updates it.
+    # Exit when the X server goes away.
+    outputs="$(xrandr --current 2>/dev/null)" || exit 0
+
+    if grep -q "^${EXTERNAL} connected" <<< "$outputs"; then
+        state="external"
+    else
+        state="internal"
+    fi
+
+    # Only touch the outputs when the connection state changes
+    if [ "$state" != "$last_state" ]; then
+        if [ "$state" = "external" ]; then
+            xrandr --output "$EXTERNAL" --auto --primary --mode 2560x1440 --output "$INTERNAL" --off
+        else
+            xrandr --output "$INTERNAL" --auto --primary --output "$EXTERNAL" --off
+        fi
+        last_state="$state"
+    fi
+
+    sleep 2
+done
