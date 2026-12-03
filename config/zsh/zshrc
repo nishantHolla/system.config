@@ -51,7 +51,7 @@ alias code="code --password-store=gnome-libsecret"
 
 # fzf
 
-source <(fzf --zsh)
+# source <(fzf)
 
 # Starship
 

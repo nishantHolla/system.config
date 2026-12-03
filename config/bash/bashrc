@@ -1,3 +1,4 @@
 if [[ -z "$PROFILE_IS_SOURCED" ]]; then
 	[[ -f $HOME/.profile ]] && source $HOME/.profile
 fi
+. "/home/nishant/.config/cargo/env"
