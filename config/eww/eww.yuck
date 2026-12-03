@@ -3,3 +3,4 @@
 (include "./client_count.yuck")
 (include "./client_property.yuck")
 (include "./status.yuck")
+(include "./workspace.yuck")

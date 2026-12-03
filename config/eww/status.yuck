@@ -1,7 +1,7 @@
 (defvar volume_level_str "0")
 (defvar brightness_level_str "0")
 (defpoll storage_level_str :interval "300s" `df -h / | awk 'NR==2 {print $5}' | tr -d '%'`)
-(defpoll power_level_str :interval "5s" `battery both | tr -d 'N'`)
+(defpoll power_level_str :interval "5s" :initial "100" `battery both | tr -d 'N'`)
 
 (defwindow low_battery
     :monitor '["<primary>", 0]'
