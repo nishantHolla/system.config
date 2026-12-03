@@ -1,6 +1,7 @@
 $white: #f0f1df;
 $black: #080810;
 $red: #ff0000;
+$blue: #3b82f6;
 
 * { all: unset; }
 
@@ -27,6 +28,32 @@ $red: #ff0000;
 
 .client-property-text {
     padding-right: 5px;
+}
+
+.workspace {
+    background-color: $black;
+    border: 2px solid $white;
+    border-radius: 8px;
+    padding: 0 16px;
+}
+
+.workspace-text {
+    font-family: "Inconsolata LGC Nerd Font Mono";
+    font-size: 20px;
+    padding: 0 6px;
+}
+
+.workspace-focused {
+    color: $red;
+    font-weight: bold;
+}
+
+.workspace-occupied {
+    color: $blue;
+}
+
+.workspace-empty {
+    color: $white;
 }
 
 .calendar-box {
