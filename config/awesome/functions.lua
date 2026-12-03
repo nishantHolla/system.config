@@ -187,6 +187,23 @@ functions_m.tags.find_tag_by_name = function(name)
     return nil
 end
 
+-- Flash the eww workspace widget. Each tag is sent as its name plus a state:
+-- "." focused, "+" occupied, "-" empty
+functions_m.tags.show_workspace = function()
+    local states = {}
+    for _, tag in ipairs(AwesomeWM.awful.screen.focused().tags) do
+        local state = "-"
+        if tag.selected then
+            state = "."
+        elseif #tag:clients() > 0 then
+            state = "+"
+        end
+        table.insert(states, tag.name .. state)
+    end
+
+    AwesomeWM.awful.spawn({ "window-manager", "show-workspace", table.concat(states, " ") })
+end
+
 functions_m.tags.move_to_tag = function(tag_name)
     local tag = functions_m.tags.find_tag_by_name(tag_name)
     if tag == nil then
@@ -197,6 +214,7 @@ functions_m.tags.move_to_tag = function(tag_name)
     local screen = AwesomeWM.mouse.screen or AwesomeWM.awful.screen.focus()
     AwesomeWM.theme.set_wallpaper(screen)
     AwesomeWM.clients.update_client_count()
+    functions_m.tags.show_workspace()
 end
 
 functions_m.tags.move_client_to_tag = function(tag_name)
@@ -212,6 +230,7 @@ functions_m.tags.move_client_to_tag = function(tag_name)
     client:tags({tag})
     tag:view_only()
     AwesomeWM.clients.update_client_count()
+    functions_m.tags.show_workspace()
 end
 
 -- Global
