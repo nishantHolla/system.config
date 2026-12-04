@@ -187,8 +187,6 @@ def handle_show_workspace(args: List[str]):
             "occupied": state == "+"
         })
 
-    # On rapid switches, an older call would close the widget a newer one just
-    # opened, so replace any previous call and let only the latest one close it
     pidfile = os.path.join(
         os.getenv("XDG_RUNTIME_DIR", "/tmp"),
         f"window-manager-workspace{os.getenv('DISPLAY', '')}.pid",
@@ -196,7 +194,6 @@ def handle_show_workspace(args: List[str]):
     try:
         with open(pidfile) as f:
             pid = int(f.read().strip())
-        # Make sure the pid wasn't reused by an unrelated process
         with open(f"/proc/{pid}/cmdline", "rb") as f:
             if b"show-workspace" in f.read():
                 os.kill(pid, 15)
