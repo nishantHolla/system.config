@@ -1,15 +1,4 @@
-; One entry per workspace, in display order.
-;   name     - label shown in the bar
-;   focused  - true for the current workspace (red)
-;   occupied - true if it has at least one window (blue)
-; Anything else is shown white.
-(defvar workspaces '[
-    {"name": "1", "focused": true,  "occupied": false},
-    {"name": "2", "focused": false, "occupied": false},
-    {"name": "3", "focused": false, "occupied": false},
-    {"name": "4", "focused": false, "occupied": false},
-    {"name": "5", "focused": false, "occupied": false}
-]')
+(defvar workspaces '[]')
 
 (defwindow workspace
     :monitor '["<primary>", 0]'
@@ -20,7 +9,7 @@
     (box
         :class "workspace"
         :space-evenly false
-        :spacing 8
+        :spacing 32
         (for ws in workspaces
             (label
                 :class "workspace-text ${ws.focused ? 'workspace-focused' : ws.occupied ? 'workspace-occupied' : 'workspace-empty'}"
