@@ -1,7 +1,8 @@
 (defvar volume_level_str "0")
 (defvar brightness_level_str "0")
 (defpoll storage_level_str :interval "300s" `df -h / | awk 'NR==2 {print $5}' | tr -d '%'`)
-(defpoll power_level_str :interval "5s" :initial "100" `battery both | tr -d 'N'`)
+(defpoll power_level_str :interval "3s" :initial "100" `battery both | tr -d 'N'`)
+(defpoll temperature :interval "3s" :initial "0" `sensors | grep temp1 | awk '{printf "%s", substr($2, 2, length($2) - 3)}'`)
 
 (defwindow low_battery
     :monitor '["<primary>", 0]'
@@ -28,7 +29,7 @@
         :spacing 20
         (label
             :class "status-text"
-            :text "Storage: ${storage_level_str} Volume: ${volume_level_str} Brightness: ${brightness_level_str} Power: ${power_level_str}"
+            :text "Storage: ${storage_level_str} Volume: ${volume_level_str} Brightness: ${brightness_level_str} Temperature: ${temperature} Power: ${power_level_str}"
         )
         (systray
             :class "status-tray"
