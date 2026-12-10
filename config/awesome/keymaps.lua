@@ -34,6 +34,13 @@ keymaps_m.list = {
             "Lock the computer"
         },
         {
+            { mod }, "4",
+            function()
+                AwesomeWM.awful.spawn("window-manager toggle-bar")
+            end,
+            "Lock the computer and turn off the screen"
+        },
+        {
             { mod }, "Escape",
             function()
                 AwesomeWM.functions.power.select()
