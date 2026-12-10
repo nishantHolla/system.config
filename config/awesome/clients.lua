@@ -72,18 +72,38 @@ clients_m.init_clients = function()
                 focus = AwesomeWM.awful.client.focus.filter,
                 raise = true,
                 buttons = AwesomeWM.keymaps.get_client_buttons(),
-                -- A function, so the screen is looked up per client. A screen
-                -- object captured here goes stale when xrandr replaces it.
                 screen = AwesomeWM.awful.screen.preferred,
                 placement = AwesomeWM.awful.placement.no_overlap + AwesomeWM.awful.placement.no_offscreen,
                 size_hints_honor = true,
             },
+        },
+        {
+            rule = { class = "Dragon" },
+            description = "Rule for dragon drop",
+            properties = {
+                floating = true,
+                ontop = true,
+                placement = AwesomeWM.awful.placement.top_right,
+            },
+            callback = function(c)
+                c:connect_signal("property::size", function()
+                    AwesomeWM.awful.placement.top_right(c, { honor_workarea = true })
+                end)
+            end,
         },
     }
 
     AwesomeWM.client.connect_signal("unmanage", function(client)
         clients_m.update_client_count()
         clients_m.update_client_properties()
+    end)
+
+    AwesomeWM.client.connect_signal("property::fullscreen", function(client)
+        if client.fullscreen then
+            AwesomeWM.awful.spawn("window-manager close-bar")
+        else
+            AwesomeWM.awful.spawn("window-manager open-bar")
+        end
     end)
 
     AwesomeWM.client.connect_signal("manage", function(client)
