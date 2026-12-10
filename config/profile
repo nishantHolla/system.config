@@ -55,7 +55,7 @@ export GIT_CONFIG_GLOBAL="${XDG_CONFIG_HOME}/git/config"
 # rust
 
 export RUSTUP_HOME="${XDG_CONFIG_HOME}/rustup"
-export CARGO_HOME="${XDG_CONFIG_HOME}/cargo"
+export CARGO_HOME="${HOME}/Cargo"
 
 # go
 
