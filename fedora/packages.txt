@@ -24,6 +24,7 @@ atim/starship starship
 # Genral
 
 ImageMagick
+lm_sensors
 SDL3-devel
 acpi
 alacritty
