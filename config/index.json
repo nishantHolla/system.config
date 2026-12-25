@@ -4,6 +4,7 @@
 	"bash": "~/.config/bash",
 	"bash/bash_profile": "~/.bash_profile",
 	"bash/bashrc": "~/.bashrc",
+	"betterlockscreen": "~/.config/betterlockscreen",
 	"fd": "~/.config/fd",
 	"flameshot": "~/.config/flameshot",
 	"git": "~/.config/git",
