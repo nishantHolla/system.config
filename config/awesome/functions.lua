@@ -17,10 +17,10 @@ functions_m.power.logout = function()
 end
 
 functions_m.power.lock = function(display_off)
-    AwesomeWM.awful.spawn.with_shell("power-menu lock")
-
     if display_off then
-        AwesomeWM.awful.spawn.with_shell("sleep 1; xset dpms force off")
+        AwesomeWM.awful.spawn.with_shell("power-menu lock-hard")
+    else
+        AwesomeWM.awful.spawn.with_shell("power-menu lock-soft")
     end
 end
 
