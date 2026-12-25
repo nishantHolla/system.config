@@ -32,8 +32,10 @@ while true; do
     if [ "$state" != "$last_state" ]; then
         if [ "$state" = "external" ]; then
             xrandr --output "$EXTERNAL" --auto --primary --mode 2560x1440 --output "$INTERNAL" --off
+            window-manager refresh
         else
             xrandr --output "$INTERNAL" --auto --primary --output "$EXTERNAL" --off
+            window-manager refresh
         fi
         last_state="$state"
     fi

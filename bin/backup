@@ -2,56 +2,91 @@
 
 set -euo pipefail
 
-# -------- CONFIG --------
-BACKUP_NAME="backup_$(date +%Y-%m-%d_%H-%M-%S).tar.gz"
-OUTPUT_DIR="$HOME/backups"
+SSH_CMD="ssh backup"
+BACKUP_PATH="/home/backup"
 
-# List your directories here
-INCLUDE_PATHS=(
-"/home/nishant/Academics"
-"/home/nishant/Books"
-"/home/nishant/Code"
-"/home/nishant/Colors"
-"/home/nishant/Documents"
-"/home/nishant/Downloads"
-"/home/nishant/Job"
-"/home/nishant/Pictures"
-"/home/nishant/Videos"
-"/home/nishant/Applications"
-"/home/nishant/Sops"
-"/home/nishant/.config"
+RESTIC_REPO="sftp:backup@homelab:nishant-pavilion"
+RESTIC_SSH_IDENTITY="$HOME/.ssh/backup_pi"
+
+RESTIC_CONFIG_DIR="$HOME/.config/restic"
+RESTIC_PASSWORD_FILE="$RESTIC_CONFIG_DIR/password"
+RESTIC_PATHS_FILE="$RESTIC_CONFIG_DIR/paths"
+RESTIC_IGNORE_FILE="$RESTIC_CONFIG_DIR/ignore"
+
+RESTIC_CONN_ARGS=(
+	-r "$RESTIC_REPO"
+	-p "$RESTIC_PASSWORD_FILE"
+	-o "sftp.args=-i $RESTIC_SSH_IDENTITY -o ServerAliveInterval=30 -o ServerAliveCountMax=4"
 )
 
-# Optional: exclude patterns
-EXCLUDES=(
-"*.cache"
-"node_modules"
-".venv"
+RESTIC_MAKE_ARGS=(
+	--files-from $RESTIC_PATHS_FILE
+	--exclude-file $RESTIC_IGNORE_FILE
 )
 
-# -------- PREP --------
-mkdir -p "$OUTPUT_DIR"
+RESTIC_FORGET_ARGS=(
+	--keep-weekly 12
+	--keep-monthly 12
+	--prune
+)
 
-TMP_EXCLUDE_FILE=$(mktemp)
-for pattern in "${EXCLUDES[@]}"; do
-    echo "$pattern" >> "$TMP_EXCLUDE_FILE"
-done
+help() {
+	echo "Usage: $0 [command] [arguments]"
+	echo ""
+	echo "Commands: "
+	echo "     init: Initialize repository"
+	echo "    check: Check repository health"
+	echo "    stats: Get stats of the repository"
+	echo "snapshots: Get list of snapshots"
+	echo "     make: Create a new snapshot"
+	echo "     help: Show this message"
+	echo "      run: Run any restic command"
+}
 
-ARCHIVE_PATH="$OUTPUT_DIR/$BACKUP_NAME"
+check_mount() {
+	local -
+	set +e
 
-echo "Creating backup: $ARCHIVE_PATH"
+	$SSH_CMD "mountpoint -q ${BACKUP_PATH}"
+	if [[ $? -ne 0 ]]; then
+		echo "Error: Backup path $BACKUP_PATH is not mounted on the remote device"
+		exit 1
+	fi
+}
 
-# -------- BACKUP --------
-tar \
---create \
---gzip \
---file="$ARCHIVE_PATH" \
---preserve-permissions \
---numeric-owner \
---exclude-from="$TMP_EXCLUDE_FILE" \
-"${INCLUDE_PATHS[@]}"
+if [ $# -eq 0 ]; then
+	echo "Error: No command passed"
+	help
+	exit 1
+fi
 
-# -------- CLEANUP --------
-rm "$TMP_EXCLUDE_FILE"
+cmd="$1"
+shift
 
-echo "Backup completed: $ARCHIVE_PATH"
+case "$cmd" in
+	help)
+		help
+		;;
+
+	init | check | stats | snapshots)
+		check_mount
+		restic "${RESTIC_CONN_ARGS[@]}" "$cmd" $@
+		;;
+
+	run)
+		check_mount
+		restic "${RESTIC_CONN_ARGS[@]}" $@
+		;;
+
+	make)
+		check_mount
+		restic "${RESTIC_CONN_ARGS[@]}" backup $@ "${RESTIC_MAKE_ARGS[@]}"
+		restic "${RESTIC_CONN_ARGS[@]}" forget "${RESTIC_FORGET_ARGS[@]}"
+		;;
+
+	*)
+		echo "Error: Unknown command $cmd"
+		exit 1
+		;;
+
+esac

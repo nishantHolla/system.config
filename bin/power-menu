@@ -28,9 +28,15 @@ else
         "restart") reboot;;
         "logout") kill -9 -1;;
         "sleep") systemctl suspend && betterlockscreen -l;;
-        "lock") betterlockscreen -l;;
+        "lock-hard")
+            window-manager close-bar
+            betterlockscreen --off 1 -l
+            ;;
+        "lock-soft")
+            window-manager close-bar
+            betterlockscreen -l
+            ;;
         *) echo "$USAGE" && exit 3;;
     esac
     exit 0
 fi
-
