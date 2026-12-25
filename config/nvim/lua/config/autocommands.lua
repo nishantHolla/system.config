@@ -25,11 +25,21 @@ autocommand("BufWinLeave", {
 	group = usergroup,
 })
 
--- Autoformat on save for python
+-- Organize imports and format Python on save
 autocommand('BufWritePre', {
-	pattern = "?*.py",
-	command = "lua vim.lsp.buf.format()",
-	group = usergroup
+    pattern = "*.py",
+    callback = function()
+        vim.lsp.buf.code_action({
+            context = {
+                only = { "source.organizeImports" },
+                diagnostics = {},
+            },
+            apply = true,
+        })
+
+        vim.lsp.buf.format({ async = false })
+    end,
+    group = usergroup,
 })
 
 -- Autoformat on save for rust
